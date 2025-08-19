@@ -10,8 +10,9 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from .models import SessionLocal, User
+import os
 
-SECRET_KEY = "change-this-in-production"  # For demo only; consider env var
+SECRET_KEY = os.getenv("SECRET_KEY", "change-this-in-production")  # For demo only; consider env var
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 8 * 60  # 8 hours
 
@@ -27,7 +28,6 @@ class Token(BaseModel):
 class SignupModel(BaseModel):
     username: str
     password: str
-    role: str = "student"  # or 'admin'
 
 
 def get_db():
@@ -85,7 +85,7 @@ def signup(payload: SignupModel, db: Session = Depends(get_db)):
     user = User(
         username=payload.username,
         password_hash=get_password_hash(payload.password),
-        role=payload.role,
+        role="student",  # force student signup only
     )
     db.add(user)
     db.commit()

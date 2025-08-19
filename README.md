@@ -54,10 +54,11 @@ Example IP: `192.168.0.101`
 Ensure Windows Defender Firewall allows inbound connections for `python.exe` and `node.exe` or open ports 8000 and 5173.
 
 ## Default Flow
-- Sign up as Admin (choose admin role) and create questions.
-- Sign up as Student and take the exam.
-- Submit to get AI-scored results.
-- Admin can view and export results.
+- Admin account is created by the sample data script: `admin / admin123`.
+- Sign up creates Student accounts only.
+- Admin: create question banks and optional Exams.
+- Student: take the exam. In attempt mode (when an Exam exists), sections enforce 75% completion per section.
+- Results are computed (AI for scenario, rule-based for MCQ; lab is manually scored by Admin). Admin can export CSV and generate report PDFs.
 
 ## Production Build (optional)
 To build static frontend:
@@ -70,4 +71,5 @@ npm run preview
 
 ## Notes
 - The first AI scoring may take longer to download the model. Subsequent runs are cached.
-- For real deployments, set a strong `SECRET_KEY` via environment variable and restrict CORS.
+- Set a strong `SECRET_KEY` in the environment for production.
+- The Exam UI supports free navigation across sections and jumping to any question/task at any time.

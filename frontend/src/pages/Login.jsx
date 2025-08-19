@@ -7,7 +7,7 @@ export default function Login() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [isSignup, setIsSignup] = useState(false)
-  const [role, setRole] = useState('student')
+  // Signup is student-only; no role selection in UI
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
@@ -18,10 +18,13 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      const data = isSignup ? await signup(username, password, role) : await login(username, password)
+      const data = isSignup ? await signup(username, password) : await login(username, password)
       const token = data.access_token
       const [, payload] = token.split('.')
-      const decoded = JSON.parse(atob(payload))
+      // URL-safe base64 decode with padding fix
+      const b64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+      const pad = '='.repeat((4 - (b64.length % 4)) % 4)
+      const decoded = JSON.parse(atob(b64 + pad))
       setAuth(token, decoded.role, decoded.sub)
       navigate(decoded.role === 'admin' ? '/admin' : '/exam')
     } catch (err) {
@@ -39,12 +42,7 @@ export default function Login() {
         <form onSubmit={onSubmit} className="space-y-3">
           <input className="input" placeholder="Username" value={username} onChange={(e)=>setUsername(e.target.value)} required />
           <input className="input" placeholder="Password" type="password" value={password} onChange={(e)=>setPassword(e.target.value)} required />
-          {isSignup && (
-            <select className="input" value={role} onChange={(e)=>setRole(e.target.value)}>
-              <option value="student">Student</option>
-              <option value="admin">Admin</option>
-            </select>
-          )}
+          {/* Signup is student-only; no role dropdown */}
           <button className="btn w-full" disabled={loading}>{loading ? 'Please wait...' : (isSignup ? 'Create account' : 'Login')}</button>
         </form>
         <button className="mt-3 text-blue-600" onClick={()=>setIsSignup(!isSignup)}>
